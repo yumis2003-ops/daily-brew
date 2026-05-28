@@ -1,0 +1,9 @@
+# macOS system files
+.DS_Store
+._*
+.ipynb_checkpoints/
+
+# Local workspace or backup files
+*~
+*.swp
+*.bak

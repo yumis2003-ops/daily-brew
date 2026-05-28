@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Brew | 日報・朝会テンプレート作成機</title>
+    <meta name="description" content="今日のタスク、明日のタスク、困っていることを入力するだけで、SlackやTeams、メール用の日報・朝会フォーマットに瞬時に整形。カフェのような心地よい体験をお届けします。">
+    <!-- Link index.css -->
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Global Nav Header -->
+        <header class="global-nav" id="global-nav">
+            <div class="nav-left">
+                <div class="logo-badge" aria-hidden="true">☕</div>
+                <h1 class="brand-title nav-brand-name">Daily Brew</h1>
+            </div>
+            <div class="nav-right">
+                <div class="cup-name-tag" id="cup-name-display">For Guest</div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-container" id="main-content">
+            <!-- Left Column: Input Form (Customization Sheet) -->
+            <section class="editor-column" aria-label="日報入力フォーム">
+                <div class="content-card">
+                    <h2 class="card-title">
+                        <span>📋</span> Daily Order Sheet
+                    </h2>
+                    <p class="card-subtitle">今日のあなたの一杯（日報）をカスタマイズしましょう。</p>
+
+                    <!-- User Name Field -->
+                    <div class="form-group">
+                        <input type="text" id="user-name" class="input-floating" placeholder=" " autocomplete="name">
+                        <label for="user-name" class="label-floating">お名前 (Barista Name)</label>
+                    </div>
+
+                    <!-- Mood Selector -->
+                    <div class="form-group mb-4">
+                        <label class="mb-2" style="display: block; font-size: 1.4rem; font-weight: 600; color: var(--color-text-black-soft);">
+                            今日のコンディション (Condition)
+                        </label>
+                        <div class="mood-selector" id="mood-selector">
+                            <div class="mood-option" data-mood="☕" data-label="普通">
+                                ☕
+                                <span>通常</span>
+                            </div>
+                            <div class="mood-option" data-mood="🔥" data-label="絶好調">
+                                🔥
+                                <span>絶好調</span>
+                            </div>
+                            <div class="mood-option" data-mood="🌱" data-label="穏やか">
+                                🌱
+                                <span>穏やか</span>
+                            </div>
+                            <div class="mood-option" data-mood="🌀" data-label="お疲れ">
+                                🌀
+                                <span>お疲れ</span>
+                            </div>
+                            <div class="mood-option" data-mood="💤" data-label="眠い">
+                                💤
+                                <span>睡魔</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Tasks -->
+                    <div class="form-group mb-4">
+                        <div class="flex-between mb-2">
+                            <label style="font-size: 1.6rem; font-weight: 600; color: var(--color-starbucks-green);">
+                                今日のタスク (Today's Brew)
+                            </label>
+                            <button type="button" class="btn btn-secondary btn-mini" id="add-today-task-btn">
+                                + 追加 (Add)
+                            </button>
+                        </div>
+                        <div class="dynamic-list" id="today-tasks-container">
+                            <!-- JS will inject dynamic task inputs here -->
+                        </div>
+                    </div>
+
+                    <!-- Tomorrow's Tasks -->
+                    <div class="form-group mb-4">
+                        <div class="flex-between mb-2">
+                            <label style="font-size: 1.6rem; font-weight: 600; color: var(--color-starbucks-green);">
+                                明日の予定 (Tomorrow's Grind)
+                            </label>
+                            <button type="button" class="btn btn-secondary btn-mini" id="add-tomorrow-task-btn">
+                                + 追加 (Add)
+                            </button>
+                        </div>
+                        <div class="dynamic-list" id="tomorrow-tasks-container">
+                            <!-- JS will inject dynamic task inputs here -->
+                        </div>
+                    </div>
+
+                    <!-- Blockers / Issues -->
+                    <div class="form-group mb-4">
+                        <label for="blockers-input" style="display: block; font-size: 1.6rem; font-weight: 600; color: var(--color-starbucks-green); margin-bottom: var(--space-2);">
+                            困っていること・共有 (Blockers & Shared)
+                        </label>
+                        <div style="position: relative;">
+                            <textarea id="blockers-input" class="input-floating" placeholder=" " style="min-height: 100px; resize: vertical;"></textarea>
+                            <label for="blockers-input" class="label-floating">特になし、技術的課題、共有事項など</label>
+                        </div>
+                    </div>
+
+                    <!-- Options Switches -->
+                    <div class="form-group mb-0" style="border-top: 1px solid var(--color-bg-ceramic); padding-top: var(--space-3);">
+                        <label class="switch-container">
+                            <input type="checkbox" id="show-emoji-checkbox" class="switch-checkbox" checked>
+                            <span class="switch-track">
+                                <span class="switch-thumb"></span>
+                            </span>
+                            <span style="font-size: 1.4rem; font-weight: 600; color: var(--color-text-black);">
+                                絵文字デコレーションを有効にする
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Clear Form button -->
+                    <div class="actions-row mt-4">
+                        <button type="button" class="btn btn-danger btn-mini" id="clear-form-btn">
+                            リセット (Reset)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Live Preview & Clipboard -->
+            <section class="preview-column" aria-label="整形プレビュー">
+                <div class="preview-sticky">
+                    <!-- Format Switch Tabs -->
+                    <nav class="tabs-container" aria-label="出力フォーマット切り替え">
+                        <button type="button" class="tab-btn active" id="tab-slack" data-format="slack">
+                            Slack (Markdown)
+                        </button>
+                        <button type="button" class="tab-btn" id="tab-teams" data-format="teams">
+                            Teams (Standard)
+                        </button>
+                        <button type="button" class="tab-btn" id="tab-mail" data-format="mail">
+                            Email (Formal)
+                        </button>
+                    </nav>
+
+                    <!-- Mockup Container -->
+                    <div class="mockup-viewport">
+                        <div class="mockup-header" id="mockup-header">
+                            <span class="status-dot"></span>
+                            <span id="mockup-title"># daily-report (Slack)</span>
+                        </div>
+                        <div class="mockup-body" id="preview-output" aria-live="polite">
+                            <!-- Output text will be injected here by app.js -->
+                        </div>
+                    </div>
+
+                    <!-- Action Row -->
+                    <div class="flex-between">
+                        <span style="font-size: 1.3rem; color: var(--color-text-black-soft);">
+                            ※クリックするだけでクリップボードにコピーされます。
+                        </span>
+                        <button type="button" class="btn btn-primary" id="copy-btn">
+                            Copy to Clipboard ✨
+                        </button>
+                    </div>
+
+                    <!-- Gold Success Banner (Rewards style badge) -->
+                    <div class="success-banner" id="success-banner">
+                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                        <div class="success-banner-text">
+                            <strong>Brew Copy Completed!</strong> コピーしました。チャットツールに貼り付けてください！
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating action button: "New Brew" -->
+        <button type="button" class="frap-btn" id="frap-btn" aria-label="新しい日報を淹れる">
+            📝
+            <span class="frap-tooltip">New Brew! (日報を新規作成)</span>
+        </button>
+
+        <!-- Footer -->
+        <footer class="global-footer">
+            <p>© 2026 Daily Brew App. Crafted with premium café aesthetics.</p>
+            <p class="footer-accent">“Let your daily work taste like a finely roasted espresso.”</p>
+        </footer>
+    </div>
+
+    <!-- Link app.js -->
+    <script src="app.js"></script>
+</body>
+</html>
